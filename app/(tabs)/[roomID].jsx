@@ -1,34 +1,42 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { View, Text, Button } from 'react-native'
 import { useLocalSearchParams, router } from 'expo-router'
 import DailyComponent from '../../components/daily/daily'
 
+async function api(roomID) {
+  const url = `https://api-react-vyna.vercel.app/video-call/${roomID}`
+  console.log('url', url)
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  })
+
+  const data = await response.json()
+  console.log('data', data.url)
+  return data.url
+}
 export default function Meeting() {
   const { roomID } = useLocalSearchParams()
-
-  const url = useMemo(() => {
-    const id = String(roomID || '').trim()
-    if (!id) return ''
-    if (/^https?:\/\//.test(id)) return id
-    return `https://vyna.daily.co/${id}`
-  }, [roomID])
-
-  const [error, setError] = useState(null)
-
+  const [url, setUrl] = useState(null)
+  const [loading, setLoading] = useState(true)
   useEffect(() => {
-    if (!url) {
-      setError('Missing room ID')
+    const getUrl = async () => {
+      const url = await api(roomID)
+      if (!url) {
+        return router.back()
+      }
+      setUrl(url)
+      setLoading(false)
     }
-    if (error) {
-      setError(null)
-    }
-  }, [url, error])
+    getUrl()
+  }, [])
 
-  if (error) {
+  if (loading) {
     return (
       <View className="flex-1 items-center justify-center bg-background px-6">
-        <Text className="text-foreground mb-3">{error}</Text>
-        <Button title="Back" onPress={() => router.back()} />
+        <Text className="text-foreground mb-3">Loading...</Text>
       </View>
     )
   }
