@@ -1,5 +1,5 @@
 import React from 'react'
-import { Image, StyleSheet, Text, TouchableWithoutFeedback, View } from 'react-native'
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import theme from './theme'
 import { useOrientation, Orientation } from './useOrientation'
 import { robotID } from './utils'
@@ -16,7 +16,7 @@ import ScreenShareIcon from './Icon'
 
 export default function TrayButton({
   disabled = false,
-  onPress,
+  onPressButton,
   muted = false,
   robotId = 'robots-leave-button',
   text,
@@ -60,12 +60,21 @@ export default function TrayButton({
   }
 
   return (
-    <TouchableWithoutFeedback onPress={onPress} disabled={disabled} {...robotID(robotId)}>
-      <View style={styles.controlContainer}>
-        {getButtonIcon()}
-        <Text style={[styles.controlText, (muted || isLeaveButton) && styles.offText]}>{text}</Text>
-      </View>
-    </TouchableWithoutFeedback>
+    <Pressable
+      onPress={() => onPressButton(!muted)}
+      disabled={disabled}
+      {...robotID(robotId)}
+      style={{ zIndex: 1231231000 }}
+      asChild>
+      {({ pressed }) => (
+        <View style={[styles.controlContainer, { opacity: pressed ? 0.8 : 1 }]}>
+          {getButtonIcon()}
+          <Text style={[styles.controlText, (muted || isLeaveButton) && styles.offText]}>
+            {text}
+          </Text>
+        </View>
+      )}
+    </Pressable>
   )
 }
 

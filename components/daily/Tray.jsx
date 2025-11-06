@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native'
 import { logDailyEvent } from './utils'
 import { useCallObject } from './useCallObject'
 import theme from './theme'
+import { router } from 'expo-router'
 import TrayButton from './TrayButton'
 import { useOrientation, Orientation } from './useOrientation'
 
@@ -39,14 +40,22 @@ export default function Tray({ disabled, onClickLeaveCall }) {
   const orientation = useOrientation()
 
   const toggleCamera = useCallback(() => {
-    callObject?.setLocalVideo(isCameraMuted)
+    const nextMuted = !isCameraMuted
+    // Immediate UI feedback
+    setCameraMuted(nextMuted)
+    // Daily API expects "enabled" boolean (inverse of muted)
+    callObject?.setLocalVideo(!nextMuted)
   }, [callObject, isCameraMuted])
 
   const toggleMic = useCallback(() => {
-    callObject?.setLocalAudio(isMicMuted)
+    const nextMuted = !isMicMuted
+    setMicMuted(nextMuted)
+    callObject?.setLocalAudio(!nextMuted)
   }, [callObject, isMicMuted])
 
   const toggleScreenShare = useCallback(() => {
+    const nextOff = !isShareScreenOff
+    setShareScreenOff(nextOff)
     if (isShareScreenOff) {
       callObject?.startScreenShare()
     } else {
@@ -95,27 +104,32 @@ export default function Tray({ disabled, onClickLeaveCall }) {
         }>
         <TrayButton
           disabled={disabled}
-          onPress={toggleMic}
+          onPressButton={toggleMic}
           muted={isMicMuted}
           text={isMicMuted ? 'Unmute' : 'Mute'}
           type="mic"
         />
         <TrayButton
           disabled={disabled}
-          onPress={toggleCamera}
+          onPressButton={toggleCamera}
           muted={isCameraMuted}
           text={isCameraMuted ? 'Turn on' : 'Turn off'}
           type="camera"
         />
         <TrayButton
           disabled={disabled}
-          onPress={toggleScreenShare}
+          onPressButton={toggleScreenShare}
           muted={isShareScreenOff}
           text={isShareScreenOff ? 'Start' : 'Stop'}
           type="screenShare"
         />
       </View>
-      <TrayButton disabled={disabled} onPress={onClickLeaveCall} text="Leave" type="leave" />
+      <TrayButton
+        disabled={disabled}
+        onPressButton={() => router.back()}
+        text="Leave"
+        type="leave"
+      />
     </View>
   )
 }
@@ -134,7 +148,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderTopWidth: 1,
     paddingVertical: 16,
-    paddingHorizontal: 12
+    paddingHorizontal: 12,
+    zIndex: 1000
   },
   containerLandscape: {
     height: '100%',
@@ -143,7 +158,8 @@ const styles = StyleSheet.create({
     flexDirection: 'column-reverse',
     borderLeftWidth: 1,
     paddingHorizontal: 12,
-    paddingVertical: 16
+    paddingVertical: 16,
+    zIndex: 1000
   },
   controlsPortrait: {
     flexDirection: 'row'
