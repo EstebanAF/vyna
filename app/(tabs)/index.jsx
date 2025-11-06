@@ -1,9 +1,47 @@
-import { Text, View, TextInput } from 'react-native'
+import { Text, View, TextInput, Pressable, Alert, Platform, PermissionsAndroid } from 'react-native'
 import { useState } from 'react'
 import { Link } from 'expo-router'
+import { mediaDevices } from '@daily-co/react-native-webrtc'
 
 export default function Index() {
   const [roomId, setRoomId] = useState('')
+
+  const requestPermissions = async () => {
+    try {
+      if (Platform.OS === 'android') {
+        // Request permissions individually for Android
+        const granted = await PermissionsAndroid.requestMultiple([
+          PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+          PermissionsAndroid.PERMISSIONS.CAMERA
+        ])
+
+        const audioGranted =
+          granted[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO] ===
+          PermissionsAndroid.RESULTS.GRANTED
+        const cameraGranted =
+          granted[PermissionsAndroid.PERMISSIONS.CAMERA] === PermissionsAndroid.RESULTS.GRANTED
+
+        if (!audioGranted && !cameraGranted) {
+          Alert.alert('Permission error', 'Both camera and microphone permissions are required.')
+          return
+        }
+        if (!audioGranted) {
+          Alert.alert('Permission error', 'Microphone permission is required.')
+          return
+        }
+        if (!cameraGranted) {
+          Alert.alert('Permission error', 'Camera permission is required.')
+          return
+        }
+      }
+      // Try to access the devices, triggers iOS permission prompt & verifies Android granted
+      const stream = await mediaDevices.getUserMedia({ audio: true, video: true })
+      stream.getTracks().forEach((track) => track.stop())
+      Alert.alert('Permissions granted', 'Camera and microphone permissions have been granted.')
+    } catch (error) {
+      Alert.alert('Permission error', String(error?.message ?? error))
+    }
+  }
 
   return (
     <View className="flex-1 items-center justify-center bg-background px-6">
@@ -21,7 +59,14 @@ export default function Index() {
           autoCorrect={false}
         />
         <View className="h-3" />
-        <Link href={`/(tabs)/${roomId}`}>Join call</Link>
+        <Pressable
+          onPress={requestPermissions}
+          className="w-full rounded-md bg-card px-3 py-2 items-center"
+          style={{ borderWidth: 1, borderColor: 'rgba(0,0,0,0.1)' }}>
+          <Text className="text-foreground font-medium">Request camera and microphone</Text>
+        </Pressable>
+        <View className="h-3" />
+        <Link href={`/${roomId}`}>Join call</Link>
       </View>
     </View>
   )

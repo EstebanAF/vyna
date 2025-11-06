@@ -4,7 +4,7 @@ export default function TabLayout() {
   return (
     <Stack>
       <Stack.Screen name="index" options={{ title: 'Home' }} />
-      <Stack.Screen name="[meetid]" options={{ title: 'Join Meeting' }} />
+      <Stack.Screen name="[roomID]" options={{ title: 'Join Meeting' }} />
     </Stack>
   )
 }
