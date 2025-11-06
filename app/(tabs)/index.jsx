@@ -1,6 +1,6 @@
 import { Text, View, TextInput, Pressable, Alert, Platform, PermissionsAndroid } from 'react-native'
 import { useState } from 'react'
-import { Link } from 'expo-router'
+import { router } from 'expo-router'
 import { mediaDevices } from '@daily-co/react-native-webrtc'
 
 export default function Index() {
@@ -44,10 +44,10 @@ export default function Index() {
   }
 
   return (
-    <View className="flex-1 items-center justify-center bg-background px-6">
+    <View className="flex-1 items-center justify-start bg-background px-6 py-10">
       <Text className="mb-4 text-2xl font-bold text-foreground">Join a Daily call</Text>
       <View className="w-full">
-        <Text className="mb-2 text-foreground">Daily room ID</Text>
+        <Text className="mb-2 text-foreground">room ID</Text>
         <TextInput
           value={roomId}
           onChangeText={setRoomId}
@@ -59,15 +59,21 @@ export default function Index() {
           autoCorrect={false}
         />
         <View className="h-3" />
+
         <Pressable
-          onPress={requestPermissions}
-          className="w-full rounded-md bg-card px-3 py-2 items-center"
-          style={{ borderWidth: 1, borderColor: 'rgba(0,0,0,0.1)' }}>
-          <Text className="text-foreground font-medium">Request camera and microphone</Text>
+          onPress={() => router.push(`/${roomId}`)}
+          className="text-foreground bg-blue-500 px-3 py-2 rounded-md text-center test-lg">
+          <Text className="text-foreground font-medium text-center">Join call</Text>
         </Pressable>
-        <View className="h-3" />
-        <Link href={`/${roomId}`}>Join call</Link>
       </View>
+      <Pressable
+        onPress={requestPermissions}
+        className="mt-2 w-full rounded-md  px-3 py-2 items-center bg-gray-50"
+        style={{ borderWidth: 1, borderColor: 'rgba(0,0,0,0.1)' }}>
+        <Text className="text-foreground font-medium">
+          Request camera and microphone permissions
+        </Text>
+      </Pressable>
     </View>
   )
 }
