@@ -1,10 +1,13 @@
 import { Text, View, TextInput, Pressable, Alert, Platform, PermissionsAndroid } from 'react-native'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { router } from 'expo-router'
 import { mediaDevices } from '@daily-co/react-native-webrtc'
+import RoomsList from '../../components/RoomsList'
+import { fetchRoomJoinUrl } from '../../lib/api'
 
 export default function Index() {
   const [roomId, setRoomId] = useState('')
+  const roomsRef = useRef(null)
 
   const requestPermissions = async () => {
     try {
@@ -61,7 +64,18 @@ export default function Index() {
         <View className="h-3" />
 
         <Pressable
-          onPress={() => router.push(`/${roomId}`)}
+          onPress={async () => {
+            if (!roomId) return
+            try {
+              const url = await fetchRoomJoinUrl(roomId)
+              if (url && roomsRef.current?.addRoom) {
+                roomsRef.current.addRoom({ name: roomId, url })
+              }
+              router.push(`/${roomId}`)
+            } catch (_e) {
+              router.push(`/${roomId}`)
+            }
+          }}
           className="text-foreground bg-blue-500 px-3 py-2 rounded-md text-center test-lg">
           <Text className="text-foreground font-medium text-center">Join call</Text>
         </Pressable>
@@ -74,6 +88,10 @@ export default function Index() {
           Request camera and microphone permissions
         </Text>
       </Pressable>
+      <View className="w-full mt-8">
+        <Text className="mb-3 text-xl font-semibold text-foreground">Rooms</Text>
+        <RoomsList ref={roomsRef} />
+      </View>
     </View>
   )
 }

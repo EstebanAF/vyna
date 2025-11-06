@@ -1,29 +1,16 @@
-import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
-import { View, Text, Button } from 'react-native'
+import { useEffect, useState } from 'react'
+import { View, Text } from 'react-native'
 import { useLocalSearchParams, router } from 'expo-router'
 import DailyComponent from '../../components/daily/daily'
+import { fetchRoomJoinUrl } from '../../lib/api'
 
-async function api(roomID) {
-  const url = `https://api-react-vyna.vercel.app/video-call/${roomID}`
-  console.log('url', url)
-  const response = await fetch(url, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  })
-
-  const data = await response.json()
-  console.log('data', data.url)
-  return data.url
-}
 export default function Meeting() {
   const { roomID } = useLocalSearchParams()
   const [url, setUrl] = useState(null)
   const [loading, setLoading] = useState(true)
   useEffect(() => {
     const getUrl = async () => {
-      const url = await api(roomID)
+      const url = await fetchRoomJoinUrl(roomID)
       if (!url) {
         return router.back()
       }
@@ -31,7 +18,7 @@ export default function Meeting() {
       setLoading(false)
     }
     getUrl()
-  }, [])
+  }, [roomID])
 
   if (loading) {
     return (
