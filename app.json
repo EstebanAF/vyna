@@ -12,6 +12,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-asset",
       [
         "@daily-co/config-plugin-rn-daily-js",
         {
@@ -35,22 +36,25 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "splash": {
-      "image": "./assets/splash.png",
+      "image": "./assets/icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.estebanaf.vyna",
+      "bundleIdentifier": "com.vyna.test",
       "infoPlist": {
         "NSCameraUsageDescription": "This app needs camera access for video calls.",
-        "NSMicrophoneUsageDescription": "This app needs microphone access for audio in calls."
-      }
+        "NSMicrophoneUsageDescription": "This app needs microphone access for audio in calls.",
+        "UIBackgroundModes": ["voip"],
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "appleTeamId": "VS97G4QRJF"
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#ffffff"
       },
       "permissions": [
@@ -65,21 +69,15 @@
         "android.permission.RECORD_AUDIO",
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.FOREGROUND_SERVICE_MICROPHONE",
-        "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
-        "android.permission.ACCESS_NETWORK_STATE",
-        "android.permission.INTERNET",
-        "android.permission.WAKE_LOCK",
-        "android.permission.POST_NOTIFICATIONS",
-        "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.CAMERA",
-        "android.permission.FOREGROUND_SERVICE_CAMERA",
-        "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS",
-        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"
       ],
-      "package": "com.estebanaf.vyna"
+      "package": "com.vyna.test"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "6869e834-7996-402c-a016-8ea3b5fa8db8"
+      }
     }
   }
 }
