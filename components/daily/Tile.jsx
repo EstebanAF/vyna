@@ -2,7 +2,7 @@ import React, { useMemo } from 'react'
 import { Text, View, StyleSheet, TouchableHighlight, Image } from 'react-native'
 import { DailyMediaView } from '@daily-co/react-native-daily-js'
 import theme from './theme'
-import { useOrientation } from './useOrientation'
+import { useOrientation, Orientation } from './useOrientation'
 import { robotID } from './utils'
 
 // export enum TileType {
@@ -161,11 +161,15 @@ export default function Tile(props) {
   switch (props.type) {
     case 'half':
       typeSpecificStyle =
-        orientation === 'portrait' ? styles.containerHalfPortrait : styles.containerHalfLandscape
+        orientation === Orientation.Portrait
+          ? styles.containerHalfPortrait
+          : styles.containerHalfLandscape
       break
     case 'full':
       typeSpecificStyle =
-        orientation === 'portrait' ? styles.containerFullPortrait : styles.containerFullLandscape
+        orientation === Orientation.Portrait
+          ? styles.containerFullPortrait
+          : styles.containerFullLandscape
       break
   }
   return (

@@ -13,6 +13,7 @@
     "plugins": [
       "expo-router",
       "expo-asset",
+      "@config-plugins/react-native-webrtc",
       [
         "@daily-co/config-plugin-rn-daily-js",
         {
@@ -27,7 +28,8 @@
             "minSdkVersion": 24
           },
           "ios": {
-            "deploymentTarget": "15.1"
+            "deploymentTarget": "15.1",
+            "useFrameworks": "static"
           }
         }
       ]

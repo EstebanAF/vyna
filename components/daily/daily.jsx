@@ -117,7 +117,10 @@ export default function DailyComponent({ url }) {
           orientation === Orientation.Landscape ? styles.callContainerLandscape : null
         ]}>
         {showCallPanel && <CallPanel roomUrl={url} />}
-        <Tray onClickLeaveCall={leaveCall} disabled={!enableCallButtons} />
+        <Tray
+          onClickLeaveCall={leaveCall}
+          style={{ position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 1000 }}
+        />
       </View>
     </CallObjectContext.Provider>
   )

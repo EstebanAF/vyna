@@ -32,7 +32,7 @@ function getStreamStates(callObject) {
 
 export const TRAY_HEIGHT = 90
 
-export default function Tray({ disabled, onClickLeaveCall }) {
+export default function Tray() {
   const callObject = useCallObject()
   const [isCameraMuted, setCameraMuted] = useState(false)
   const [isMicMuted, setMicMuted] = useState(false)
@@ -40,28 +40,12 @@ export default function Tray({ disabled, onClickLeaveCall }) {
   const orientation = useOrientation()
 
   const toggleCamera = useCallback(() => {
-    const nextMuted = !isCameraMuted
-    // Immediate UI feedback
-    setCameraMuted(nextMuted)
-    // Daily API expects "enabled" boolean (inverse of muted)
-    callObject?.setLocalVideo(!nextMuted)
+    callObject?.setLocalVideo(isCameraMuted)
   }, [callObject, isCameraMuted])
 
   const toggleMic = useCallback(() => {
-    const nextMuted = !isMicMuted
-    setMicMuted(nextMuted)
-    callObject?.setLocalAudio(!nextMuted)
+    callObject?.setLocalAudio(isMicMuted)
   }, [callObject, isMicMuted])
-
-  const toggleScreenShare = useCallback(() => {
-    const nextOff = !isShareScreenOff
-    setShareScreenOff(nextOff)
-    if (isShareScreenOff) {
-      callObject?.startScreenShare()
-    } else {
-      callObject?.stopScreenShare()
-    }
-  }, [callObject, isShareScreenOff])
 
   /**
    * Start listening for participant changes when callObject is set (i.e. when the component mounts).
@@ -103,33 +87,21 @@ export default function Tray({ disabled, onClickLeaveCall }) {
           orientation === Orientation.Portrait ? styles.controlsPortrait : styles.controlsLandscape
         }>
         <TrayButton
-          disabled={disabled}
-          onPressButton={toggleMic}
+          disabled={false}
+          onPress={toggleMic}
           muted={isMicMuted}
           text={isMicMuted ? 'Unmute' : 'Mute'}
           type="mic"
         />
         <TrayButton
-          disabled={disabled}
-          onPressButton={toggleCamera}
+          disabled={false}
+          onPress={toggleCamera}
           muted={isCameraMuted}
           text={isCameraMuted ? 'Turn on' : 'Turn off'}
           type="camera"
         />
-        <TrayButton
-          disabled={disabled}
-          onPressButton={toggleScreenShare}
-          muted={isShareScreenOff}
-          text={isShareScreenOff ? 'Start' : 'Stop'}
-          type="screenShare"
-        />
       </View>
-      <TrayButton
-        disabled={disabled}
-        onPressButton={() => router.back()}
-        text="Leave"
-        type="leave"
-      />
+      <TrayButton disabled={false} onPress={() => router.back()} text="Leave" type="leave" />
     </View>
   )
 }
@@ -139,7 +111,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: theme.colors.greyLight,
-    borderTopColor: theme.colors.grey
+    borderTopColor: theme.colors.grey,
+    zIndex: 1000
   },
   containerPortrait: {
     width: '100%',
@@ -148,8 +121,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderTopWidth: 1,
     paddingVertical: 16,
-    paddingHorizontal: 12,
-    zIndex: 1000
+    paddingHorizontal: 12
   },
   containerLandscape: {
     height: '100%',
@@ -158,8 +130,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column-reverse',
     borderLeftWidth: 1,
     paddingHorizontal: 12,
-    paddingVertical: 16,
-    zIndex: 1000
+    paddingVertical: 16
   },
   controlsPortrait: {
     flexDirection: 'row'
