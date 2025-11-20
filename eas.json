@@ -12,7 +12,8 @@
       "distribution": "internal"
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": { "BUNDLE_COMMAND": "bundle" }
     }
   },
   "submit": {

@@ -36,7 +36,6 @@ export default function Tray() {
   const callObject = useCallObject()
   const [isCameraMuted, setCameraMuted] = useState(false)
   const [isMicMuted, setMicMuted] = useState(false)
-  const [isShareScreenOff, setShareScreenOff] = useState(false)
   const orientation = useOrientation()
 
   const toggleCamera = useCallback(() => {
@@ -58,10 +57,9 @@ export default function Tray() {
 
     const handleNewParticipantsState = (event) => {
       event && logDailyEvent(event)
-      const [cameraMuted, micMuted, shareScreenOff] = getStreamStates(callObject)
+      const [cameraMuted, micMuted] = getStreamStates(callObject)
       setCameraMuted(cameraMuted)
       setMicMuted(micMuted)
-      setShareScreenOff(shareScreenOff)
     }
 
     // Use initial state
