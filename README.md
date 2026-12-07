@@ -2,6 +2,8 @@
 
 A React Native (Expo) video-call app built on [Daily](https://www.daily.co/) (WebRTC). You can create or join a room by name, see and manage existing rooms, and talk with camera and microphone controls. A small Express API sits between the app and the Daily REST API, so the Daily API key never ships inside the app.
 
+> I built this project to learn real-time video in React Native: WebRTC native modules, Expo config plugins and the Daily SDK. It is a learning project, not a production app; see [Next steps](#next-steps) for what I would change before shipping it.
+
 ## Features
 
 - **Join or create a room**: type a room name. The API returns the existing room, or creates it if it does not exist yet.
